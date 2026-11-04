@@ -611,6 +611,196 @@
             text-transform: uppercase;
         }
 
+        /* Sidebar */
+        .sidebar-toggle {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            min-width: 32px;
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--color-surface-secondary);
+            border-right: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: width var(--transition-normal), min-width var(--transition-normal);
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            min-width: 0;
+            border-right: none;
+        }
+
+        .sidebar-header {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sidebar-search {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-bottom: 1px solid var(--color-border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: var(--color-surface);
+            color: var(--color-text-primary);
+            font-family: var(--font-sans);
+            font-size: 12px;
+        }
+
+        .sidebar-search input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 2px var(--color-primary-subtle);
+        }
+
+        .sidebar-diagram-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-xs) 0;
+        }
+
+        .sidebar-diagram-item {
+            padding: var(--spacing-sm) var(--spacing-md);
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-diagram-item:hover {
+            background: var(--color-surface-hover);
+        }
+
+        .sidebar-diagram-item.selected {
+            background: var(--color-primary-subtle);
+            border-left-color: var(--color-primary);
+        }
+
+        .sidebar-diagram-item-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-diagram-item-time {
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+            margin-top: 2px;
+        }
+
+        .sidebar-diagram-item-actions {
+            display: none;
+            position: absolute;
+            right: var(--spacing-sm);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .sidebar-diagram-item {
+            position: relative;
+        }
+
+        .sidebar-diagram-item:hover .sidebar-diagram-item-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .sidebar-diagram-item-actions button {
+            padding: 2px 6px;
+            font-size: 11px;
+            min-width: auto;
+        }
+
+        .sidebar-version-history {
+            border-top: 1px solid var(--color-border);
+            max-height: 200px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar-version-history-header {
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            background: var(--color-surface-secondary);
+        }
+
+        .sidebar-version-item {
+            padding: var(--spacing-xs) var(--spacing-md);
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            transition: all var(--transition-fast);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-version-item:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-primary);
+        }
+
+        .sidebar-version-item-time {
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+        }
+
+        .sidebar-footer {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            gap: var(--spacing-xs);
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer button {
+            flex: 1;
+            font-size: 12px;
+            padding: var(--spacing-xs) var(--spacing-sm);
+        }
+
+        .sidebar-empty {
+            padding: var(--spacing-lg) var(--spacing-md);
+            text-align: center;
+            color: var(--color-text-tertiary);
+            font-size: 12px;
+        }
+
     </style>
 </head>
 <body>
@@ -624,7 +814,10 @@
 
     <div class="app-container">
         <header>
-            <h1>TALA Diagram Renderer</h1>
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+                <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+                <h1>TALA Diagram Renderer</h1>
+            </div>
             <div class="header-controls">
                 <div class="sample-buttons">
                     <button onclick="loadSample('basic')">Basic</button>
@@ -646,10 +839,33 @@
         </header>
 
         <div class="main-content">
+            <!-- Sidebar Panel -->
+            <div class="sidebar collapsed" id="sidebar">
+                <div class="sidebar-header">
+                    <h3>My Diagrams</h3>
+                </div>
+                <div class="sidebar-search">
+                    <input type="text" id="sidebar-search-input" placeholder="Search diagrams..." oninput="filterSidebarDiagrams()">
+                </div>
+                <div class="sidebar-diagram-list" id="sidebar-diagram-list">
+                    <div class="sidebar-empty" id="sidebar-empty-msg">No saved diagrams</div>
+                </div>
+                <div class="sidebar-version-history" id="sidebar-version-history" style="display: none;">
+                    <div class="sidebar-version-history-header">Version History</div>
+                    <div id="sidebar-version-list"></div>
+                </div>
+                <div class="sidebar-footer">
+                    <button onclick="newDiagram()" title="Start a new diagram">New</button>
+                    <button onclick="exportDiagram()" title="Export current diagram as .d2 file">Export</button>
+                    <button onclick="importDiagram()" title="Import a .d2 file">Import</button>
+                </div>
+            </div>
+
             <div class="editor-panel">
                 <div class="panel-header">
                     <span>D2 Source</span>
                     <div class="diagram-controls">
+                        <button onclick="newDiagram()" title="Start a new diagram">New</button>
                         <button onclick="formatD2()" title="Format D2 code (Ctrl+Shift+F)">Format</button>
                         <input type="text" class="diagram-name-input" id="diagram-name" placeholder="Diagram name" />
                         <button onclick="saveNamedDiagram()" title="Save with name">Save</button>
@@ -679,6 +895,7 @@
                     </div>
                     <button onclick="copySvg()">Copy SVG</button>
                     <button onclick="downloadSvg()">Download SVG</button>
+                    <button onclick="copyDataUri()">Copy Data URI</button>
                 </div>
                 <div class="preview-container" id="preview">
                     <span class="placeholder-text">Render a diagram to see the preview</span>
@@ -898,12 +1115,14 @@
         })();
     </script>
 
-    <!-- Load our Rust WASM module (no-modules target, no ES module WASM imports) -->
-    <script src="./pkg/tala_diagram_app.js"></script>
-    <script>
-        // With --target no-modules, wasm_bindgen IS the init function.
-        // Exports (render_d2_to_svg, sample_diagram, etc.) are properties on the function.
-        const { render_d2_to_svg, sample_diagram, sample_architecture, sample_sequence, sample_aws, version } = wasm_bindgen;
+    <!-- Load our Rust WASM module (ES module, web target) -->
+    <script type="module">
+        import init, { render_d2_to_svg, sample_diagram, sample_architecture, sample_sequence, sample_aws, version } from './pkg/tala_diagram_app.js';
+
+        // Expose WASM exports globally for the rest of the page
+        window.__wasm_render_d2_to_svg = render_d2_to_svg;
+        window.__wasm_version = version;
+        window.__wasm_init = init;
 
         // Expose samples globally
         window.__samples = {
@@ -913,71 +1132,285 @@
             aws: sample_aws
         };
 
+        window.__wasmReady = new Promise((resolve) => {
+            window.__resolveWasmReady = resolve;
+        });
+    </script>
+    <script>
         let wasmInitialized = false;
 
-        // --- Named Diagram Storage ---
+        // --- Named Diagram Storage (IndexedDB) ---
         const DIAGRAMS_KEY = 'tala-diagrams';
+        const DB_NAME = 'tala-diagrams-db';
+        const DB_VERSION = 1;
+        const MAX_VERSIONS = 10;
+        let dbInstance = null;
         let saveTimeout = null;
 
-        // Storage structure: { diagrams: { name: { content, savedAt } }, current: name }
-        function getDiagramsStore() {
-            try {
-                const raw = localStorage.getItem(DIAGRAMS_KEY);
-                return raw ? JSON.parse(raw) : { diagrams: {}, current: null };
-            } catch (e) {
-                return { diagrams: {}, current: null };
-            }
+        // Initialize IndexedDB
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    // Diagrams store - keyPath is 'name'
+                    if (!db.objectStoreNames.contains('diagrams')) {
+                        const diagramsStore = db.createObjectStore('diagrams', { keyPath: 'name' });
+                        diagramsStore.createIndex('savedAt', 'savedAt', { unique: false });
+                    }
+                    // Versions store - keyPath is composite [diagramName, versionId]
+                    if (!db.objectStoreNames.contains('versions')) {
+                        const versionsStore = db.createObjectStore('versions', { keyPath: ['diagramName', 'versionId'] });
+                        versionsStore.createIndex('diagramName', 'diagramName', { unique: false });
+                        versionsStore.createIndex('savedAt', 'savedAt', { unique: false });
+                    }
+                };
+                
+                request.onsuccess = (event) => {
+                    dbInstance = event.target.result;
+                    resolve(dbInstance);
+                };
+                
+                request.onerror = (event) => {
+                    reject(new Error('Failed to open IndexedDB: ' + event.target.error));
+                };
+            });
         }
 
-        function saveDiagramsStore(store) {
+        // Get a single diagram by name
+        function getDiagram(name) {
+            return new Promise((resolve, reject) => {
+                const transaction = dbInstance.transaction(['diagrams'], 'readonly');
+                const store = transaction.objectStore('diagrams');
+                const request = store.get(name);
+                
+                request.onsuccess = () => resolve(request.result || null);
+                request.onerror = () => reject(new Error('Failed to get diagram'));
+            });
+        }
+
+        // Save a diagram with auto-versioning
+        function putDiagram(name, content) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    const transaction = dbInstance.transaction(['diagrams', 'versions'], 'readwrite');
+                    const diagramsStore = transaction.objectStore('diagrams');
+                    const versionsStore = transaction.objectStore('versions');
+                    
+                    // Get existing diagram to check for versioning
+                    const existingRequest = diagramsStore.get(name);
+                    
+                    existingRequest.onsuccess = () => {
+                        const existing = existingRequest.result;
+                        const now = new Date().toISOString();
+                        
+                        // If diagram exists and content changed, create a version
+                        if (existing && existing.content !== content) {
+                            // Get existing versions count
+                            const index = versionsStore.index('diagramName');
+                            const countRequest = index.count(name);
+                            
+                            countRequest.onsuccess = () => {
+                                let versionCount = countRequest.result;
+                                
+                                // Get oldest version to potentially delete if at max
+                                if (versionCount >= MAX_VERSIONS) {
+                                    const allVersionsRequest = index.getAll(name);
+                                    allVersionsRequest.onsuccess = () => {
+                                        const versions = allVersionsRequest.result.sort((a, b) => a.savedAt.localeCompare(b.savedAt));
+                                        // Delete oldest version
+                                        versionsStore.delete([versions[0].diagramName, versions[0].versionId]);
+                                        versionCount--;
+                                    };
+                                }
+                                
+                                // Add new version
+                                const versionId = Date.now();
+                                versionsStore.add({
+                                    diagramName: name,
+                                    versionId: versionId,
+                                    content: existing.content,
+                                    savedAt: existing.savedAt
+                                });
+                            };
+                        }
+                        
+                        // Update diagram
+                        diagramsStore.put({
+                            name: name,
+                            content: content,
+                            savedAt: now
+                        });
+                        
+                        // Update current diagram pointer in localStorage
+                        localStorage.setItem('tala-current-diagram', name);
+                    };
+                    
+                    transaction.oncomplete = () => resolve(true);
+                    transaction.onerror = () => reject(new Error('Failed to save diagram'));
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        // Delete a diagram and its versions
+        function deleteDiagram(name) {
+            return new Promise((resolve, reject) => {
+                const transaction = dbInstance.transaction(['diagrams', 'versions'], 'readwrite');
+                const diagramsStore = transaction.objectStore('diagrams');
+                const versionsStore = transaction.objectStore('versions');
+                
+                // Delete diagram
+                diagramsStore.delete(name);
+                
+                // Delete all versions
+                const index = versionsStore.index('diagramName');
+                const request = index.getAll(name);
+                
+                request.onsuccess = () => {
+                    const versions = request.result;
+                    versions.forEach(v => {
+                        versionsStore.delete([v.diagramName, v.versionId]);
+                    });
+                };
+                
+                transaction.oncomplete = () => {
+                    // Clear current diagram pointer if it was the deleted one
+                    const current = localStorage.getItem('tala-current-diagram');
+                    if (current === name) {
+                        localStorage.removeItem('tala-current-diagram');
+                    }
+                    resolve(true);
+                };
+                transaction.onerror = () => reject(new Error('Failed to delete diagram'));
+            });
+        }
+
+        // Get all diagrams (metadata only)
+        function getAllDiagrams() {
+            return new Promise((resolve, reject) => {
+                const transaction = dbInstance.transaction(['diagrams'], 'readonly');
+                const store = transaction.objectStore('diagrams');
+                const request = store.getAll();
+                
+                request.onsuccess = () => {
+                    const diagrams = request.result || [];
+                    // Sort by savedAt descending
+                    diagrams.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+                    resolve(diagrams);
+                };
+                request.onerror = () => reject(new Error('Failed to get all diagrams'));
+            });
+        }
+
+        // Get version history for a diagram
+        function getVersions(name) {
+            return new Promise((resolve, reject) => {
+                const transaction = dbInstance.transaction(['versions'], 'readonly');
+                const store = transaction.objectStore('versions');
+                const index = store.index('diagramName');
+                const request = index.getAll(name);
+                
+                request.onsuccess = () => {
+                    const versions = request.result || [];
+                    // Sort by savedAt descending (newest first)
+                    versions.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+                    resolve(versions);
+                };
+                request.onerror = () => reject(new Error('Failed to get versions'));
+            });
+        }
+
+        // Restore a specific version
+        function restoreVersion(name, versionId) {
+            return new Promise((resolve, reject) => {
+                const transaction = dbInstance.transaction(['versions'], 'readonly');
+                const store = transaction.objectStore('versions');
+                const request = store.get([name, versionId]);
+                
+                request.onsuccess = () => {
+                    const version = request.result;
+                    if (version) {
+                        resolve(version.content);
+                    } else {
+                        reject(new Error('Version not found'));
+                    }
+                };
+                request.onerror = () => reject(new Error('Failed to restore version'));
+            });
+        }
+
+        // Migrate from localStorage to IndexedDB
+        async function migrateFromLocalStorage() {
             try {
-                localStorage.setItem(DIAGRAMS_KEY, JSON.stringify(store));
+                const raw = localStorage.getItem(DIAGRAMS_KEY);
+                if (!raw) return false; // No migration needed
+                
+                const store = JSON.parse(raw);
+                if (!store.diagrams || Object.keys(store.diagrams).length === 0) {
+                    localStorage.removeItem(DIAGRAMS_KEY);
+                    return false;
+                }
+                
+                // Migrate each diagram
+                for (const [name, diagram] of Object.entries(store.diagrams)) {
+                    await putDiagram(name, diagram.content);
+                }
+                
+                // Set current diagram pointer
+                if (store.current) {
+                    localStorage.setItem('tala-current-diagram', store.current);
+                }
+                
+                // Clear localStorage
+                localStorage.removeItem(DIAGRAMS_KEY);
+                console.log('Migrated diagrams from localStorage to IndexedDB');
                 return true;
             } catch (e) {
-                if (e.name === 'QuotaExceededError') {
-                    setStatus('Save failed: storage full', 'error');
-                } else {
-                    setStatus('Save failed: ' + e.message, 'error');
-                }
+                console.error('Migration failed:', e);
+                setStatus('Warning: Failed to migrate diagrams. Data may be lost.', 'error');
                 return false;
             }
         }
 
-        function getDiagramNames() {
-            const store = getDiagramsStore();
-            return Object.keys(store.diagrams).sort();
-        }
-
         function updateDiagramList() {
-            const select = document.getElementById('diagram-list');
-            const names = getDiagramNames();
-            const store = getDiagramsStore();
-            const currentName = document.getElementById('diagram-name').value.trim();
-
-            // Preserve current selection
-            const currentValue = select.value;
-
-            select.innerHTML = '<option value="">Load…</option>';
-            names.forEach(name => {
-                const option = document.createElement('option');
-                option.value = name;
-                const saved = store.diagrams[name];
-                const time = saved.savedAt ? new Date(saved.savedAt).toLocaleTimeString() : '';
-                option.textContent = name + (time ? ` (${time})` : '');
-                if (name === currentName) {
-                    option.selected = true;
+            getAllDiagrams().then(diagrams => {
+                const select = document.getElementById('diagram-list');
+                const currentName = document.getElementById('diagram-name').value.trim();
+                
+                // Preserve current selection
+                const currentValue = select.value;
+                
+                select.innerHTML = '<option value="">Load…</option>';
+                diagrams.forEach(diagram => {
+                    const option = document.createElement('option');
+                    option.value = diagram.name;
+                    const time = diagram.savedAt ? new Date(diagram.savedAt).toLocaleTimeString() : '';
+                    option.textContent = diagram.name + (time ? ` (${time})` : '');
+                    if (diagram.name === currentName) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+                
+                // Restore selection if the diagram still exists
+                if (currentValue && diagrams.find(d => d.name === currentValue)) {
+                    select.value = currentValue;
                 }
-                select.appendChild(option);
+                
+                // Update sidebar if it exists
+                if (typeof window.updateSidebarDiagramList === 'function') {
+                    window.updateSidebarDiagramList(diagrams);
+                }
+            }).catch(e => {
+                console.error('Failed to update diagram list:', e);
             });
-
-            // Restore selection if the diagram still exists
-            if (currentValue && names.includes(currentValue)) {
-                select.value = currentValue;
-            }
         }
 
         // Expose globally for onclick handlers
-        window.saveNamedDiagram = function() {
+        window.saveNamedDiagram = async function() {
             const nameInput = document.getElementById('diagram-name');
             const name = nameInput.value.trim();
             if (!name) {
@@ -992,37 +1425,44 @@
                 return;
             }
 
-            const store = getDiagramsStore();
-            store.diagrams[name] = {
-                content: source,
-                savedAt: new Date().toISOString()
-            };
-            store.current = name;
-
-            if (saveDiagramsStore(store)) {
+            try {
+                await putDiagram(name, source);
                 updateDiagramList();
                 setStatus(`Saved as "${name}"`, 'success');
                 setTimeout(() => setStatus('Ready', 'success'), 2000);
+            } catch (e) {
+                console.error('Save failed:', e);
+                setStatus('Save failed: ' + e.message, 'error');
             }
         };
 
-        window.loadNamedDiagram = function(name) {
+        window.loadNamedDiagram = async function(name) {
             if (!name) return;
-            const store = getDiagramsStore();
-            const diagram = store.diagrams[name];
-            if (!diagram) {
-                setStatus(`Diagram "${name}" not found`, 'error');
-                return;
-            }
+            
+            try {
+                const diagram = await getDiagram(name);
+                if (!diagram) {
+                    setStatus(`Diagram "${name}" not found`, 'error');
+                    return;
+                }
 
-            window.setEditorValue(diagram.content);
-            document.getElementById('diagram-name').value = name;
-            renderDiagram();
-            setStatus(`Loaded "${name}"`, 'success');
-            scheduleSave();
+                window.setEditorValue(diagram.content);
+                document.getElementById('diagram-name').value = name;
+                renderDiagram();
+                setStatus(`Loaded "${name}"`, 'success');
+                scheduleSave();
+                
+                // Update sidebar version history if open
+                if (typeof window.showVersionHistory === 'function') {
+                    window.showVersionHistory(name);
+                }
+            } catch (e) {
+                console.error('Load failed:', e);
+                setStatus('Load failed: ' + e.message, 'error');
+            }
         };
 
-        window.deleteNamedDiagram = function() {
+        window.deleteNamedDiagram = async function() {
             const select = document.getElementById('diagram-list');
             const name = select.value;
             if (!name) {
@@ -1032,29 +1472,71 @@
 
             if (!confirm(`Delete diagram "${name}"?`)) return;
 
-            const store = getDiagramsStore();
-            delete store.diagrams[name];
-            if (store.current === name) {
-                store.current = null;
-            }
-
-            if (saveDiagramsStore(store)) {
+            try {
+                await deleteDiagram(name);
                 document.getElementById('diagram-name').value = '';
                 updateDiagramList();
                 setStatus(`Deleted "${name}"`, 'success');
                 setTimeout(() => setStatus('Ready', 'success'), 2000);
+            } catch (e) {
+                console.error('Delete failed:', e);
+                setStatus('Delete failed: ' + e.message, 'error');
             }
         };
 
-        function restoreDraft() {
-            const store = getDiagramsStore();
-            if (store.current && store.diagrams[store.current]) {
-                const diagram = store.diagrams[store.current];
-                window.setEditorValue(diagram.content);
-                document.getElementById('diagram-name').value = store.current;
-                renderDiagram();
-                updateDiagramList();
-                setStatus(`Restored "${store.current}"`, 'success');
+        window.newDiagram = function() {
+            // Clear the editor
+            window.setEditorValue('');
+            document.getElementById('diagram-name').value = '';
+            
+            // Clear the preview
+            document.getElementById('preview').innerHTML = '<span class="placeholder-text">Render a diagram to see the preview</span>';
+            
+            // Clear the load dropdown selection
+            document.getElementById('diagram-list').value = '';
+            
+            // Clear the current diagram pointer
+            localStorage.removeItem('tala-current-diagram');
+            
+            // Reset version history in sidebar
+            if (typeof window.clearVersionHistory === 'function') {
+                window.clearVersionHistory();
+            }
+            
+            setStatus('New diagram created', 'success');
+            setTimeout(() => setStatus('Ready', 'success'), 2000);
+        };
+
+        async function restoreDraft() {
+            try {
+                const current = localStorage.getItem('tala-current-diagram');
+                if (current) {
+                    const diagram = await getDiagram(current);
+                    if (diagram) {
+                        window.setEditorValue(diagram.content);
+                        document.getElementById('diagram-name').value = current;
+                        renderDiagram();
+                        updateDiagramList();
+                        setStatus(`Restored "${current}"`, 'success');
+                        return;
+                    }
+                }
+                
+                // Fallback: try localStorage if IndexedDB has no current diagram
+                const raw = localStorage.getItem(DIAGRAMS_KEY);
+                if (raw) {
+                    const store = JSON.parse(raw);
+                    if (store.current && store.diagrams[store.current]) {
+                        const diagram = store.diagrams[store.current];
+                        window.setEditorValue(diagram.content);
+                        document.getElementById('diagram-name').value = store.current;
+                        renderDiagram();
+                        updateDiagramList();
+                        setStatus(`Restored "${store.current}"`, 'success');
+                    }
+                }
+            } catch (e) {
+                console.error('Restore draft failed:', e);
             }
         }
 
@@ -1070,17 +1552,15 @@
             // Auto-save to current named diagram if one is selected
             if (name) {
                 setStatus('Saving...', '');
-                saveTimeout = setTimeout(() => {
-                    const store = getDiagramsStore();
-                    store.diagrams[name] = {
-                        content: source,
-                        savedAt: new Date().toISOString()
-                    };
-                    store.current = name;
-                    if (saveDiagramsStore(store)) {
+                saveTimeout = setTimeout(async () => {
+                    try {
+                        await putDiagram(name, source);
                         setStatus(`Saved "${name}"`, 'success');
                         updateDiagramList();
                         setTimeout(() => setStatus('Ready', 'success'), 2000);
+                    } catch (e) {
+                        console.error('Auto-save failed:', e);
+                        setStatus('Save failed: ' + e.message, 'error');
                     }
                 }, 500);
             }
@@ -1088,24 +1568,259 @@
 
         async function initWasm() {
             try {
-                // Fetch WASM binary manually to avoid MIME type issues on GitHub Pages
-                // and local file:// opens
-                const wasmResponse = await fetch('./pkg/tala_diagram_app_bg.wasm');
-                const wasmBytes = await wasmResponse.arrayBuffer();
-                const wasmModule = await WebAssembly.compile(wasmBytes);
-                // wasm_bindgen IS the init function (no-modules target)
-                await wasm_bindgen({ module: wasmModule });
+                // Initialize IndexedDB first
+                await initDB();
+                console.log('IndexedDB initialized');
+                
+                // Migrate from localStorage if needed
+                await migrateFromLocalStorage();
+                
+                // Initialize WASM module (web target - auto-fetches .wasm file)
+                await window.__wasm_init();
                 wasmInitialized = true;
                 console.log('WASM module initialized');
-                const v = version();
-                if (v) {
-                    document.getElementById('status-version').textContent = 'v' + v;
+                try {
+                    const v = typeof window.__wasm_version === 'function' ? window.__wasm_version() : null;
+                    if (v) {
+                        document.getElementById('status-version').textContent = 'v' + v;
+                    }
+                } catch (e) {
+                    console.warn('Could not read WASM version:', e);
                 }
-                restoreDraft();
+                await restoreDraft();
                 setStatus('Ready', 'success');
+                if (window.__resolveWasmReady) {
+                    window.__resolveWasmReady();
+                }
             } catch (e) {
-                console.error('Failed to initialize WASM:', e);
-                setStatus('WASM init failed: ' + e.message, 'error');
+                console.error('Failed to initialize:', e);
+                setStatus('Init failed: ' + e.message, 'error');
+            }
+        }
+
+        // --- Sidebar Functions ---
+        let sidebarDiagramCache = [];
+        let selectedSidebarDiagram = null;
+
+        window.toggleSidebar = function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            // Save state
+            const isOpen = !sidebar.classList.contains('collapsed');
+            localStorage.setItem('tala-sidebar-open', isOpen ? '1' : '0');
+        };
+
+        window.updateSidebarDiagramList = function(diagrams) {
+            sidebarDiagramCache = diagrams || [];
+            renderSidebarDiagramList(sidebarDiagramCache);
+        };
+
+        function renderSidebarDiagramList(diagrams) {
+            const list = document.getElementById('sidebar-diagram-list');
+            const emptyMsg = document.getElementById('sidebar-empty-msg');
+            const currentName = document.getElementById('diagram-name').value.trim();
+            
+            // Clear existing items
+            list.innerHTML = '';
+            
+            if (!diagrams || diagrams.length === 0) {
+                list.innerHTML = '<div class="sidebar-empty" id="sidebar-empty-msg">No saved diagrams</div>';
+                return;
+            }
+            
+            diagrams.forEach(diagram => {
+                const item = document.createElement('div');
+                item.className = 'sidebar-diagram-item' + (diagram.name === currentName ? ' selected' : '');
+                item.onclick = () => selectSidebarDiagram(diagram.name);
+                
+                const nameEl = document.createElement('div');
+                nameEl.className = 'sidebar-diagram-item-name';
+                nameEl.textContent = diagram.name;
+                
+                const timeEl = document.createElement('div');
+                timeEl.className = 'sidebar-diagram-item-time';
+                timeEl.textContent = diagram.savedAt ? new Date(diagram.savedAt).toLocaleString() : '';
+                
+                const actionsEl = document.createElement('div');
+                actionsEl.className = 'sidebar-diagram-item-actions';
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '✕';
+                deleteBtn.title = 'Delete';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteDiagramFromSidebar(diagram.name);
+                };
+                
+                actionsEl.appendChild(deleteBtn);
+                item.appendChild(nameEl);
+                item.appendChild(timeEl);
+                item.appendChild(actionsEl);
+                list.appendChild(item);
+            });
+        }
+
+        window.filterSidebarDiagrams = function() {
+            const query = document.getElementById('sidebar-search-input').value.toLowerCase();
+            if (!query) {
+                renderSidebarDiagramList(sidebarDiagramCache);
+                return;
+            }
+            const filtered = sidebarDiagramCache.filter(d => 
+                d.name.toLowerCase().includes(query)
+            );
+            renderSidebarDiagramList(filtered);
+        };
+
+        function selectSidebarDiagram(name) {
+            selectedSidebarDiagram = name;
+            // Update selection visual
+            document.querySelectorAll('.sidebar-diagram-item').forEach(item => {
+                item.classList.toggle('selected', item.querySelector('.sidebar-diagram-item-name').textContent === name);
+            });
+            // Load the diagram
+            loadNamedDiagram(name);
+            // Show version history
+            showVersionHistory(name);
+        }
+
+        window.clearVersionHistory = function() {
+            const historyPanel = document.getElementById('sidebar-version-history');
+            const list = document.getElementById('sidebar-version-list');
+            historyPanel.style.display = 'none';
+            list.innerHTML = '';
+            selectedSidebarDiagram = null;
+        };
+
+        window.showVersionHistory = async function(name) {
+            const historyPanel = document.getElementById('sidebar-version-history');
+            const list = document.getElementById('sidebar-version-list');
+            
+            try {
+                const versions = await getVersions(name);
+                if (versions.length === 0) {
+                    historyPanel.style.display = 'none';
+                    return;
+                }
+                
+                historyPanel.style.display = 'block';
+                list.innerHTML = '';
+                
+                versions.forEach(version => {
+                    const item = document.createElement('div');
+                    item.className = 'sidebar-version-item';
+                    item.onclick = () => restoreVersionFromSidebar(name, version.versionId);
+                    
+                    const time = new Date(version.savedAt).toLocaleString();
+                    item.innerHTML = `<span>Version</span><span class="sidebar-version-item-time">${time}</span>`;
+                    
+                    list.appendChild(item);
+                });
+            } catch (e) {
+                console.error('Failed to load version history:', e);
+                historyPanel.style.display = 'none';
+            }
+        };
+
+        async function restoreVersionFromSidebar(name, versionId) {
+            try {
+                const content = await restoreVersion(name, versionId);
+                window.setEditorValue(content);
+                renderDiagram();
+                setStatus(`Restored version of "${name}"`, 'success');
+                scheduleSave();
+            } catch (e) {
+                console.error('Failed to restore version:', e);
+                setStatus('Restore failed: ' + e.message, 'error');
+            }
+        }
+
+        async function deleteDiagramFromSidebar(name) {
+            if (!confirm(`Delete diagram "${name}"?`)) return;
+            
+            try {
+                await deleteDiagram(name);
+                const currentName = document.getElementById('diagram-name').value.trim();
+                if (currentName === name) {
+                    document.getElementById('diagram-name').value = '';
+                }
+                updateDiagramList();
+                setStatus(`Deleted "${name}"`, 'success');
+                
+                // Hide version history if it was for this diagram
+                if (selectedSidebarDiagram === name) {
+                    document.getElementById('sidebar-version-history').style.display = 'none';
+                    selectedSidebarDiagram = null;
+                }
+            } catch (e) {
+                console.error('Delete failed:', e);
+                setStatus('Delete failed: ' + e.message, 'error');
+            }
+        }
+
+        // --- Export/Import Functions ---
+        window.exportDiagram = function() {
+            const name = document.getElementById('diagram-name').value.trim();
+            const content = window.getEditorValue();
+            
+            if (!content.trim()) {
+                setStatus('Nothing to export: editor is empty', 'error');
+                return;
+            }
+            
+            const fileName = name ? name + '.d2' : 'diagram.d2';
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            setStatus(`Exported as "${fileName}"`, 'success');
+            setTimeout(() => setStatus('Ready', 'success'), 2000);
+        };
+
+        window.importDiagram = function() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.d2';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const content = event.target.result;
+                    if (!content.trim()) {
+                        setStatus('Import failed: file is empty', 'error');
+                        return;
+                    }
+                    
+                    window.setEditorValue(content);
+                    // Set diagram name from file name (without extension)
+                    const name = file.name.replace(/\.d2$/i, '');
+                    document.getElementById('diagram-name').value = name;
+                    renderDiagram();
+                    scheduleSave();
+                    setStatus(`Imported "${file.name}"`, 'success');
+                    setTimeout(() => setStatus('Ready', 'success'), 2000);
+                };
+                reader.onerror = () => {
+                    setStatus('Import failed: could not read file', 'error');
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        };
+
+        // Restore sidebar state on load
+        function restoreSidebarState() {
+            const isOpen = localStorage.getItem('tala-sidebar-open') === '1';
+            if (isOpen) {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.remove('collapsed');
             }
         }
 
@@ -1114,6 +1829,7 @@
             const check = () => {
                 if (window.__D2) {
                     initWasm();
+                    restoreSidebarState();
                 } else {
                     setTimeout(check, 50);
                 }
@@ -1309,6 +2025,94 @@
             try {
                 await navigator.clipboard.writeText(svgData);
                 setStatus('SVG copied to clipboard', 'success');
+            } catch (e) {
+                setStatus('Failed to copy: ' + e.message, 'error');
+            }
+        };
+
+        /**
+         * Optimize SVG string to reduce size before encoding as data-URI.
+         * Removes comments, whitespace, unnecessary attributes, and compresses the SVG.
+         */
+        function optimizeSvg(svgString) {
+            let optimized = svgString;
+
+            // Remove XML declaration if present
+            optimized = optimized.replace(/<\?xml[^?]*\?>/g, '');
+
+            // Remove SVG comments
+            optimized = optimized.replace(/<!--[\s\S]*?-->/g, '');
+
+            // Remove processing instructions
+            optimized = optimized.replace(/<\?[^>]*\?>/g, '');
+
+            // Remove doctype declarations
+            optimized = optimized.replace(/<!DOCTYPE[^>]*>/gi, '');
+
+            // Remove unnecessary attributes
+            // Remove version attribute
+            optimized = optimized.replace(/\s+version="[^"]*"/g, '');
+            // Remove xmlns:xlink if present (keep xmlns)
+            optimized = optimized.replace(/\s+xmlns:xlink="[^"]*"/g, '');
+            // Remove xml:space attribute
+            optimized = optimized.replace(/\s+xml:space="[^"]*"/g, '');
+
+            // Remove empty attributes
+            optimized = optimized.replace(/\s+\w+=""/g, '');
+
+            // Remove default attribute values
+            optimized = optimized.replace(/\s+fill-opacity="1"/g, '');
+            optimized = optimized.replace(/\s+stroke-opacity="1"/g, '');
+            optimized = optimized.replace(/\s+opacity="1"/g, '');
+            optimized = optimized.replace(/\s+stroke-linecap="butt"/g, '');
+            optimized = optimized.replace(/\s+stroke-linejoin="miter"/g, '');
+
+            // Remove unnecessary ID attributes on style elements
+            optimized = optimized.replace(/\s+id="[^"]*"\s+style/g, ' style');
+
+            // Collapse multiple whitespace in text content (not in strings)
+            // Be careful not to collapse whitespace inside quoted strings
+            optimized = optimized.replace(/\s+/g, ' ');
+
+            // Remove spaces around = and > in tags
+            optimized = optimized.replace(/\s*>\s*/g, '>');
+            optimized = optimized.replace(/\s*=\s*/g, '=');
+
+            // Remove leading/trailing whitespace
+            optimized = optimized.trim();
+
+            return optimized;
+        }
+
+        /**
+         * Copy the SVG as a data-URI to the clipboard.
+         * The SVG is optimized first to reduce size.
+         */
+        window.copyDataUri = async function() {
+            const preview = document.getElementById('preview');
+            const svgElement = preview.querySelector('svg');
+            if (!svgElement) {
+                alert('No diagram to copy');
+                return;
+            }
+
+            const svgData = new XMLSerializer().serializeToString(svgElement);
+            const optimized = optimizeSvg(svgData);
+
+            // Calculate size reduction
+            const originalSize = new Blob([svgData]).size;
+            const optimizedSize = new Blob([optimized]).size;
+            const reduction = Math.round((1 - optimizedSize / originalSize) * 100);
+
+            // Encode as data-URI using encodeURIComponent for safety
+            const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(optimized);
+
+            try {
+                await navigator.clipboard.writeText(dataUri);
+                setStatus(
+                    `Data URI copied (${(optimizedSize / 1024).toFixed(1)} KB, ${reduction}% smaller)`,
+                    'success'
+                );
             } catch (e) {
                 setStatus('Failed to copy: ' + e.message, 'error');
             }

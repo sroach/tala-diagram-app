@@ -12,11 +12,11 @@ RELEASE_DIR="release"
 echo "=== TALA Diagram App - Release Build ==="
 echo ""
 
-# Step 1: Build WASM (no-modules target avoids ES module WASM imports)
+# Step 1: Build WASM (web target produces single self-contained JS file)
 echo "[1/3] Building WASM module..."
 # Clean pkg directory to remove artifacts from previous builds with different targets
 rm -rf pkg
-wasm-pack build --release --target no-modules --out-dir pkg
+wasm-pack build --release --target web --out-dir pkg
 echo "WASM build complete."
 echo ""
 
@@ -32,7 +32,7 @@ cp index.html "$RELEASE_DIR/"
 cp .nojekyll "$RELEASE_DIR/"
 
 # Copy only the files needed at runtime (not TypeScript defs or README)
-# With --target no-modules, only one JS file is produced (no _bg.js)
+# With --target web, one JS file and one WASM file are produced
 cp pkg/tala_diagram_app.js "$RELEASE_DIR/pkg/"
 cp pkg/tala_diagram_app_bg.wasm "$RELEASE_DIR/pkg/"
 
