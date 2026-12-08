@@ -295,8 +295,20 @@
             max-width: 100%;
             height: auto;
             filter: drop-shadow(var(--shadow-md));
-            transform-origin: center center;
+            transform-origin: 0 0;
             transition: transform var(--transition-normal);
+            cursor: grab;
+            /* Allow drag-to-pan on touch devices instead of native scroll */
+            touch-action: none;
+        }
+
+        .preview-container.panning svg {
+            cursor: grabbing;
+            transition: none;
+        }
+
+        .preview-container.panning {
+            user-select: none;
         }
 
         .zoom-controls {
@@ -1491,6 +1503,12 @@
             
             // Clear the preview
             document.getElementById('preview').innerHTML = '<span class="placeholder-text">Render a diagram to see the preview</span>';
+
+            // Reset zoom/pan state
+            currentZoom = 1;
+            panX = 0;
+            panY = 0;
+            document.getElementById('zoom-level').textContent = '100%';
             
             // Clear the load dropdown selection
             document.getElementById('diagram-list').value = '';
@@ -1973,6 +1991,8 @@
 
                 const elapsed = (performance.now() - startTime).toFixed(0);
                 preview.innerHTML = svg;
+                // Reapply current zoom/pan to the freshly rendered SVG
+                updateZoom();
                 setStatus(`Rendered in ${elapsed}ms`, 'success');
                 document.getElementById('status-time').textContent = new Date().toLocaleTimeString();
 
@@ -2120,6 +2140,8 @@
 
         // Zoom controls for SVG preview
         let currentZoom = 1;
+        let panX = 0;
+        let panY = 0;
         const ZOOM_STEP = 0.1;
         const ZOOM_MIN = 0.1;
         const ZOOM_MAX = 5;
@@ -2128,7 +2150,7 @@
             const preview = document.getElementById('preview');
             const svgElement = preview.querySelector('svg');
             if (svgElement) {
-                svgElement.style.transform = `scale(${currentZoom})`;
+                svgElement.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
             }
             document.getElementById('zoom-level').textContent = Math.round(currentZoom * 100) + '%';
         }
@@ -2149,8 +2171,51 @@
 
         window.zoomReset = function() {
             currentZoom = 1;
+            panX = 0;
+            panY = 0;
             updateZoom();
         };
+
+        // Pan the preview by dragging (mouse or touch)
+        (function initPreviewPan() {
+            const container = document.getElementById('preview');
+            let isPanning = false;
+            let startClientX = 0;
+            let startClientY = 0;
+            let basePanX = 0;
+            let basePanY = 0;
+
+            container.addEventListener('pointerdown', (e) => {
+                // Only pan when a diagram is rendered and left/primary button is used
+                if (!container.querySelector('svg') || e.button !== 0) return;
+                isPanning = true;
+                startClientX = e.clientX;
+                startClientY = e.clientY;
+                basePanX = panX;
+                basePanY = panY;
+                container.classList.add('panning');
+                container.setPointerCapture(e.pointerId);
+            });
+
+            container.addEventListener('pointermove', (e) => {
+                if (!isPanning) return;
+                panX = basePanX + (e.clientX - startClientX);
+                panY = basePanY + (e.clientY - startClientY);
+                updateZoom();
+            });
+
+            function endPan(e) {
+                if (!isPanning) return;
+                isPanning = false;
+                container.classList.remove('panning');
+                if (container.hasPointerCapture(e.pointerId)) {
+                    container.releasePointerCapture(e.pointerId);
+                }
+            }
+
+            container.addEventListener('pointerup', endPan);
+            container.addEventListener('pointercancel', endPan);
+        })();
 
         function setStatus(text, type) {
             const bar = document.getElementById('status-bar');
